@@ -102,8 +102,6 @@ class ProblemGenerator:
     def generate_solution(self,problem):
         mm=ModelManager("gemma-4-31b-it")
         mm.user_add(problem)
-        if "<constraint>" in problem:
-            mm.user_add(prompts.get("label_ignore"))
         mm.user_add(prompts.get("solution_gen"))
         return self.get_markdown_retry(mm)
     def main(self):

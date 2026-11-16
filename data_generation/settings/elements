@@ -1,0 +1,7 @@
+code length:short,middle,long,very long
+#field:algorithm,data structure,math,simulation,real implementation,any
+domain:healthcare,medicine,biology,bioinformatics,chemistry,physics,astronomy,earth science,environment,climate,energy,agriculture,mathematics,statistics,finance,economics,business,e-commerce,marketing,education,law,government,military,transportation,automotive,aerospace,robotics,manufacturing,logistics,construction,architecture,telecommunication,networking,cybersecurity,cryptography,blockchain,social media,entertainment,game,music,art,film,sports,food,travel,linguistics,psychology,history,literature,daily life,general
+difficulty:pupil,easy,meddium,hard,extreme hard,impossible
+#problem background:real world problem,math,game,joke,story
+#creativity:low,middium,high
+#knowledge required:none,basic programming,undergraduate CS,graduate level,domain expert

@@ -4,7 +4,7 @@ from pathlib import Path
 from .promptReader import promptreader as prompts
 class DiversityMaker:
     def __init__(self):
-        self.algorithm=problemlister
+        self.algorithm=elementmult
     def generate_prefix(self):
         prefix=""
         prefix+=self.algorithm.prefix()
@@ -15,10 +15,57 @@ class DiversityMaker:
         return suffix
     def gonext(self,problem):
         return self.algorithm.gonext(problem)
-
 class ElementsMultiplier:
     def __init__(self):
-        pass
+        self.elements_savefile=Path("data_generation/settings/elements")
+        self.elements=self.elements_read()
+        self.iter=0
+        self.pb_periter=1
+        self.max_iter=self._maxIterCalc()
+
+    def parse_statement(self,s):
+        s=s.split(":")
+        if len(s)!=2:
+            return None,None
+        keyword=s[0].replace(" ","")
+        options=s[1].split(",")
+        for option in options:
+            option=option.replace(" ","")
+        return keyword,options
+    def parse(self,lines:list):
+        res={}
+        for i in lines:
+            valid=i.split("#")[0]
+            keyword,option=self.parse_statement(valid)
+            if keyword is not None:
+                res[keyword]=option
+        return res
+    def elements_read(self):
+        lines=self.elements_savefile.read_text(encoding="utf-8").split("\n")
+        return self.parse(lines)
+    def getSettingByIter(self) -> dict:
+        index=self.iter//self.pb_periter
+        setting={}
+        for keyword,options in self.elements.items():
+            mod=len(options)
+            setting[keyword]=options[index%mod]
+            index//=mod
+        return setting
+    def _maxIterCalc(self):
+        res=1
+        for keyword,options in self.elements.items():
+            res*=len(options)
+        return res*self.pb_periter
+    def prefix(self):
+        setting=self.getSettingByIter()
+        res="you have to generate the problem according to these requirement:\n"
+        for keyword,option in setting.items():
+            res+=keyword+" : "+option+"\n"
+        return res
+    def gonext(self,problem):
+        self.iter+=1
+    def suffix(self):
+        return ""
 class DocumentBase:
     def __init__(self):
         self.grammar=Path("CodeGen/ConfigPrompts/patched_seperated").read_text(encoding="utf-8").split("\n")
@@ -69,9 +116,11 @@ class ProblemLister:
         return "continue"
 
 
-
+elementmult=ElementsMultiplier()
 problemlister=ProblemLister()
 documentbase=DocumentBase()
 diversity_maker=DiversityMaker()
-    
+
+if __name__ == "__main__":
+    print(elementmult.prefix())
     
