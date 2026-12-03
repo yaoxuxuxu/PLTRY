@@ -1,0 +1,1 @@
+["Count how many temperatures in a list are above 37."]

@@ -31,7 +31,7 @@ class DatesetGenerator:
         while True:
             if patience==0:
                 raise Exception("Failed to do some file operation")
-            result=sp.run(["cp","-r",self.problem_dir,self.output_dir+str(self.testcase_cnt)])
+            result=sp.run(["cp","-r",self.problem_dir,self.output_dir+str(self.testcase_cnt+1)])
             if result.returncode==0:
                 self.testcase_cnt+=1
                 break

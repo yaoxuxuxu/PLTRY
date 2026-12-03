@@ -94,8 +94,45 @@ RETURN_ALL (special keyword):
         s = obj.stats()
         // s.count == 10,  s.total == 500
 
-    This is the standard way to return multiple named values from a function.
-    return_all should only appear at the very end of the function body.
+    WHEN TO USE:
+        return_all is the standard way to return multiple results from a
+        function. Whenever a function produces more than one value the
+        caller needs, prefer return_all over returning a list.
+
+    WHY NOT RETURN A LIST:
+        Returning a list has two problems:
+        1. On the function side, you must write out every variable name
+           again to build the list, which is long and tedious.
+        2. On the caller side, values are accessed by index (r[0], r[1]...),
+           which is hard to read, or must be unpacked one by one into
+           separate variables, which is just as tedious.
+
+        Compare:
+            // With a list: names repeated, caller uses opaque indices
+            def stats() {
+                count = 10
+                total = 500
+                avg = total / count
+                return [count, total, avg]
+            }
+            r = obj.stats()
+            print(r[2])        // what is r[2]?
+
+            // With return_all: no repetition, caller uses real names
+            def stats() {
+                count = 10
+                total = 500
+                avg = total / count
+                return_all
+            }
+            s = obj.stats()
+            print(s.avg)       // self-explanatory
+
+        With return_all, the variable names inside the function become
+        the field names on the result, so the calling code stays readable.
+
+    RULES:
+        return_all should only appear at the very end of the function body.
 
 ── LAMBDA / CLOSURES ──────────────────────────────────
 Anonymous functions are created with the lambda keyword:

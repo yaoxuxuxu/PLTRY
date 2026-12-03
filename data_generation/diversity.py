@@ -2,6 +2,7 @@ from .llm_interface import ModelManager,fewshot
 import json
 from pathlib import Path
 from .promptReader import promptreader as prompts
+import wonderwords
 class DiversityMaker:
     def __init__(self):
         self.algorithm=elementmult
@@ -20,8 +21,12 @@ class ElementsMultiplier:
         self.elements_savefile=Path("data_generation/settings/elements")
         self.elements=self.elements_read()
         self.iter=0
-        self.pb_periter=1
+        #setting
+        self.pb_periter=3
+        self.random_word_perproblem=5
+
         self.max_iter=self._maxIterCalc()
+        self.pblist=ProblemLister()
 
     def parse_statement(self,s):
         s=s.split(":")
@@ -56,14 +61,30 @@ class ElementsMultiplier:
         for keyword,options in self.elements.items():
             res*=len(options)
         return res*self.pb_periter
+    def _get_random_words(self,count:int):
+        r=wonderwords.RandomWord()
+        res=[]
+        for _ in range(count):
+            res.append(r.word())
+        return res
+
     def prefix(self):
         setting=self.getSettingByIter()
-        res="you have to generate the problem according to these requirement:\n"
+        res=""
+
+        res+=self.pblist.prefix()
+        res+="you have to generate the problem according to these requirement:\n"
         for keyword,option in setting.items():
             res+=keyword+" : "+option+"\n"
+        res+="Your problem must include the following words:"
+        res+=str(self._get_random_words(self.random_word_perproblem))
+        res+="you don't need to bold, italicize, quote, or otherwise highlight them."
         return res
     def gonext(self,problem):
+        self.pblist.add(problem)
         self.iter+=1
+        if self.iter % self.pb_periter == 0:
+            self.pblist.reset()
     def suffix(self):
         return ""
 class DocumentBase:
@@ -106,7 +127,12 @@ class ProblemLister:
         problem=ModelManager().send(problem)
         self.problemlist.append(problem)
         self.write()
+    def reset(self):
+        self.problemlist=[]
+        self.write()
     def prefix(self):
+        if self.problemlist==[]:
+            return ""
         return "do not generate a similar problem in this list: "+str(self.problemlist)+"\n\n\n"
     def suffix(self):
         return ""
@@ -122,5 +148,5 @@ documentbase=DocumentBase()
 diversity_maker=DiversityMaker()
 
 if __name__ == "__main__":
-    print(elementmult.prefix())
+    print(elementmult.get_random_words(5))
     
